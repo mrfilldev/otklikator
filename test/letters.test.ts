@@ -75,7 +75,11 @@ describe("letters", () => {
     const fetchSpy = mockLetter("x");
     expect((await post(`/app/matches/${seq}/letter`, cookie)).status).toBe(303);
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(await page(`/app/matches/${seq}`, cookie)).toContain("/billing/checkout");
+    const html = await page(`/app/matches/${seq}`, cookie);
+    expect(html).toContain("/billing/checkout");
+    // Цена без НДС: об этом сказано и здесь, и в кабинете.
+    expect(html).toContain("€5 + НДС в неделю");
+    expect(await page("/app", cookie)).toContain("€5 + НДС в неделю");
   });
 
   it("drafts, edits, marks sent and blocks the same company for two weeks", async () => {
