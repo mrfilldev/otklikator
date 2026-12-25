@@ -36,6 +36,11 @@ const css = raw(`
   button:disabled { opacity:.6; cursor:default }
 `);
 
+/** Цена в Stripe — без НДС, налог Stripe добавляет сверху по стране покупателя. Меняешь цену в Stripe — поправь и здесь. */
+const PRICE_LABEL = "€5 + НДС в неделю";
+const priceHint = () =>
+  html`<p class="hint" style="margin:8px 0 0">НДС зависит от страны: на Кипре 19%, итого €5.95 в неделю. Полную сумму увидите до оплаты.</p>`;
+
 export function layout(title: string, body: Html) {
   return html`<!doctype html>
     <html lang="ru">
@@ -108,7 +113,8 @@ export function dashboardPage(
   } else {
     status = html`<p>Автопоиск выключен.</p>
       ${sub && sub.status === "past_due" ? html`<p class="warn">Не прошла оплата — обновите карту.</p>` : ""}
-      <form method="post" action="/billing/checkout"><button type="submit">Включить автопоиск — €5 в неделю</button></form>
+      <form method="post" action="/billing/checkout"><button type="submit">Включить автопоиск — ${PRICE_LABEL}</button></form>
+      ${priceHint()}
       ${user.stripe_customer_id
         ? html`<form method="post" action="/billing/portal"><button class="link" type="submit">Счета и карта</button></form>`
         : ""}`;
@@ -438,7 +444,7 @@ export function matchPage(
   let letter;
   if (!active) {
     letter = html`<div class="card"><p>Готовое письмо под эту вакансию — с подпиской.</p>
-      <form method="post" action="/billing/checkout"><button type="submit">Включить автопоиск — €5/неделя</button></form></div>`;
+      <form method="post" action="/billing/checkout"><button type="submit">Включить автопоиск — ${PRICE_LABEL}</button></form>${priceHint()}</div>`;
   } else if (!a || a.status === "skipped") {
     letter = html`<div class="card"><p class="muted" style="margin:0">Напишем 3–4 предложения под эту вакансию по вашей анкете: деталь о компании, ваш кейс с цифрой, предложение созвониться.</p>
       ${generate("Написать письмо")}</div>`;
